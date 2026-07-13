@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Verifies the built gem package: installs it together with its runtime
+# dependencies into an isolated gem home and requires it from a directory
+# outside the source tree, proving the packaged artifact (not lib/) is what
+# loads. Needs network access to rubygems.org for the runtime dependencies.
+#
+# Usage: bundle exec rake build && script/verify_packaged_gem
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+
+expected_version="$(ruby -r "${root}/lib/soniox/version" -e 'puts Soniox::VERSION')"
+gem_file="${root}/pkg/soniox-ruby-${expected_version}.gem"
+
+if [ ! -f "${gem_file}" ]; then
+  echo "error: ${gem_file} not found; run 'bundle exec rake build' first" >&2
+  exit 1
+fi
+
+gem_home="$(mktemp -d "${TMPDIR:-/tmp}/soniox-gem-home.XXXXXX")"
+work_dir="$(mktemp -d "${TMPDIR:-/tmp}/soniox-verify-cwd.XXXXXX")"
+trap 'rm -rf "${gem_home}" "${work_dir}"' EXIT
+
+# Clean environment: no Bundler, no RUBYOPT/RUBYLIB, gem lookup restricted to
+# the isolated gem home. Default gems still resolve from the Ruby install, but
+# bundled gems (logger, base64, ...) do not — so a load-time require of an
+# undeclared bundled gem fails here instead of in a consumer's application.
+run_isolated() {
+  env -u RUBYOPT -u RUBYLIB -u BUNDLE_GEMFILE -u BUNDLE_PATH -u BUNDLE_APP_CONFIG \
+    GEM_HOME="${gem_home}" GEM_PATH="${gem_home}" "$@"
+}
+
+run_isolated gem install --norc --no-document "${gem_file}"
+
+cd "${work_dir}"
+run_isolated ruby -e '
+  expected_version = ARGV.fetch(0)
+  gem_home = File.realpath(ARGV.fetch(1))
+
+  require "soniox"
+
+  spec = Gem.loaded_specs.fetch("soniox-ruby") { abort "soniox-ruby was not activated as a gem" }
+  abort "activated #{spec.version}, expected #{expected_version}" unless spec.version.to_s == expected_version
+  abort "Soniox::VERSION is #{Soniox::VERSION.inspect}, expected #{expected_version.inspect}" unless Soniox::VERSION == expected_version
+
+  feature = $LOADED_FEATURES.find { |path| path.end_with?("/soniox.rb") }
+  abort "soniox.rb missing from $LOADED_FEATURES" unless feature
+  resolved = File.realpath(feature)
+  abort "soniox.rb loaded from #{resolved}, not from #{gem_home}" unless resolved.start_with?("#{gem_home}/")
+
+  # The realtime entry point pulls in the lazily loaded async-websocket,
+  # protocol-websocket, and base64 requires; httpx is otherwise only required
+  # when a transport is instantiated.
+  require "soniox/realtime/api"
+  require "httpx"
+
+  puts "OK: soniox-ruby #{spec.version} loaded from #{resolved}"
+' "${expected_version}" "${gem_home}"

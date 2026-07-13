@@ -3,7 +3,9 @@ PATH
   specs:
     soniox-ruby (0.1.0.pre.1)
       async-websocket (~> 0.30)
+      base64 (>= 0.2)
       httpx (~> 1.8)
+      logger (~> 1.6)
 
 GEM
   remote: https://rubygems.org/

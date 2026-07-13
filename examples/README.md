@@ -1,8 +1,8 @@
 # Examples
 
 These programs are documentation, not part of the offline test suite. Most of
-them contact Soniox when run and therefore require `SONIOX_API_KEY`; do not run
-them during the B1 offline checkpoint.
+them contact Soniox when run and therefore require `SONIOX_API_KEY`; they are
+never run in CI.
 
 - `plain_ruby.rb` — process-wide configuration and model discovery
 - `rails_initializer.rb` — non-secret Rails initializer options

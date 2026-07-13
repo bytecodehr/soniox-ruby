@@ -1,8 +1,11 @@
 # soniox-ruby
 
-**Unofficial community SDK** for the Soniox REST and realtime speech APIs.
-It works in plain Ruby and includes an optional Rails integration in the same
-gem. This project is not sponsored, endorsed, or maintained by Soniox.
+[![CI](https://github.com/bytecodehr/soniox-ruby/actions/workflows/ci.yml/badge.svg)](https://github.com/bytecodehr/soniox-ruby/actions/workflows/ci.yml)
+
+**Unofficial community Ruby and Rails SDK** for the Soniox REST and realtime
+speech-to-text and text-to-speech APIs. It works in plain Ruby and includes an
+optional Rails integration in the same gem. This project is not sponsored,
+endorsed, or maintained by Soniox.
 
 The SDK is currently a prerelease. Do not publish it to RubyGems or present it
 as an official Soniox package until Soniox approves the name or accepts project
@@ -42,7 +45,7 @@ behavior, supported models, formats, limits, and billing.
 
 ## Requirements
 
-- Ruby 3.2 or newer
+- Ruby 3.3 or newer
 - Rails 7.1 or newer when using the Rails integration
 
 ## Installation
@@ -239,6 +242,13 @@ bundle exec appraisal rails_8_1 rspec spec/rails
 
 The test suite blocks all network access. It uses injected transports and
 socket doubles and must never require a real Soniox key.
+
+## Reporting issues
+
+Report bugs and feature requests on the
+[GitHub issue tracker](https://github.com/bytecodehr/soniox-ruby/issues).
+Never report a vulnerability or an exposed credential in a public issue;
+follow [SECURITY.md](SECURITY.md) instead.
 
 ## License and naming
 

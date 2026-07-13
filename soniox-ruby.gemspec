@@ -13,11 +13,14 @@ Gem::Specification.new do |spec|
     speech APIs, with optional Rails integration.
   DESCRIPTION
   spec.license = "Apache-2.0"
-  spec.homepage = "https://soniox.com/docs"
-  spec.required_ruby_version = Gem::Requirement.new(">= 3.2")
+  spec.homepage = "https://github.com/bytecodehr/soniox-ruby"
+  spec.required_ruby_version = Gem::Requirement.new(">= 3.3")
 
   spec.metadata = {
-    "documentation_uri" => "https://soniox.com/docs",
+    "source_code_uri" => "https://github.com/bytecodehr/soniox-ruby",
+    "changelog_uri" => "https://github.com/bytecodehr/soniox-ruby/blob/main/CHANGELOG.md",
+    "bug_tracker_uri" => "https://github.com/bytecodehr/soniox-ruby/issues",
+    "documentation_uri" => "https://github.com/bytecodehr/soniox-ruby#readme",
     "rubygems_mfa_required" => "true",
     # Publishing is intentionally disabled until Soniox approves the name or
     # accepts ownership of the project.
@@ -41,7 +44,11 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   spec.add_dependency "async-websocket", "~> 0.30"
+  # logger and base64 are bundled (not default) gems on modern Rubies, so an
+  # isolated gem install no longer provides them implicitly.
+  spec.add_dependency "base64", ">= 0.2"
   spec.add_dependency "httpx", "~> 1.8"
+  spec.add_dependency "logger", "~> 1.6"
 
   spec.add_development_dependency "appraisal", "~> 2.5"
   spec.add_development_dependency "rails", ">= 7.1", "< 8.2"

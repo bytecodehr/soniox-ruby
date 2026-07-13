@@ -5,6 +5,7 @@
 /coverage/
 /doc/
 /docs/plans/
+/gemfiles/*.gemfile.lock
 /pkg/
 /tmp/
 /vendor/bundle/
