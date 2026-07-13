@@ -157,7 +157,10 @@ RSpec.describe Soniox::Realtime::Socket::AsyncWebSocket do
     connection = Object.new
     connection.define_singleton_method(:read) { nil }
     connection.define_singleton_method(:close) { true }
-    allow(Async::HTTP::Endpoint).to receive(:parse).with("wss://offline.test").and_return(endpoint)
+    allow(Async::HTTP::Endpoint).to receive(:parse).with(
+      "wss://offline.test",
+      alpn_protocols: Async::HTTP::Protocol::HTTP11.names
+    ).and_return(endpoint)
     allow(Async::WebSocket::Client).to receive(:connect).with(endpoint).and_return(connection)
     closes = Queue.new
 

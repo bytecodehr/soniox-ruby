@@ -26,7 +26,12 @@ module Soniox
           require "async/websocket/client"
           require "protocol/websocket/message"
 
-          endpoint = Async::HTTP::Endpoint.parse(@url)
+          # Soniox advertises HTTP/2 through ALPN, but its WebSocket endpoint
+          # expects an HTTP/1.1 upgrade rather than RFC 8441 extended CONNECT.
+          endpoint = Async::HTTP::Endpoint.parse(
+            @url,
+            alpn_protocols: Async::HTTP::Protocol::HTTP11.names
+          )
           @connection = Async::WebSocket::Client.connect(endpoint)
           @reader = Thread.new { read_loop }
           self

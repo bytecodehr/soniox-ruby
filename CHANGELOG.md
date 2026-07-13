@@ -7,6 +7,10 @@ stable release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Force HTTP/1.1 negotiation for Soniox realtime WebSocket handshakes.
+
 ### Added
 
 - Initial community Ruby SDK for Soniox REST and realtime APIs.
