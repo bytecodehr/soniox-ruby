@@ -161,7 +161,7 @@ RSpec.describe Soniox::Realtime::Socket::AsyncWebSocket do
       "wss://offline.test",
       alpn_protocols: Async::HTTP::Protocol::HTTP11.names
     ).and_return(endpoint)
-    allow(Async::WebSocket::Client).to receive(:connect).with(endpoint).and_return(connection)
+    allow(Async::WebSocket::Client).to receive(:connect).with(endpoint).and_yield(connection)
     closes = Queue.new
 
     instance = described_class.connect(

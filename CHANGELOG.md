@@ -9,7 +9,8 @@ stable release.
 
 ### Fixed
 
-- Force HTTP/1.1 negotiation for Soniox realtime WebSocket handshakes.
+- Force HTTP/1.1 negotiation and keep the Async reactor alive for Soniox
+  realtime WebSocket sessions.
 
 ### Added
 

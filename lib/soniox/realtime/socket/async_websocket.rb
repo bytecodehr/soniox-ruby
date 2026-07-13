@@ -32,8 +32,11 @@ module Soniox
             @url,
             alpn_protocols: Async::HTTP::Protocol::HTTP11.names
           )
-          @connection = Async::WebSocket::Client.connect(endpoint)
-          @reader = Thread.new { read_loop }
+          ready = Queue.new
+          @reader = Thread.new { connect_and_read(endpoint, ready) }
+          result = ready.pop
+          raise result if result.is_a?(Exception)
+
           self
         rescue StandardError => e
           @on_error.call(e)
@@ -61,6 +64,22 @@ module Soniox
         end
 
         private
+
+        def connect_and_read(endpoint, ready)
+          connected = false
+          Async::WebSocket::Client.connect(endpoint) do |connection|
+            @connection = connection
+            ready << true
+            connected = true
+            read_loop
+          end
+        rescue StandardError => e
+          if connected
+            @on_error.call(e) unless @closed
+          else
+            ready << e
+          end
+        end
 
         def write(message)
           raise IOError, "WebSocket is closed" if @closed
