@@ -53,13 +53,14 @@ repository to a reviewed commit:
 ```ruby
 gem "soniox-ruby",
     git: "https://github.com/bytecodehr/soniox-ruby.git",
-    ref: "REVIEWED_COMMIT_SHA"
+    ref: "REVIEWED_COMMIT_SHA",
+    require: "soniox"
 ```
 
 For local SDK development, use a path instead:
 
 ```ruby
-gem "soniox-ruby", path: "../soniox-ruby"
+gem "soniox-ruby", path: "../soniox-ruby", require: "soniox"
 ```
 
 Then run `bundle install` and load the client:
