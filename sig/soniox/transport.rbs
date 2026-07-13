@@ -1,0 +1,22 @@
+module Soniox
+  module Transport
+    class HTTPX
+      def initialize: (api_key: String, configuration: Configuration, ?session: untyped) -> void
+      def request: (Symbol | String method, String url, ?params: untyped, ?json: untyped, ?data: untyped, ?files: untyped, ?retry_policy: untyped, ?stream: bool) -> Response
+      def close: () -> nil
+    end
+
+    class Response
+      attr_reader status: Integer
+      attr_reader headers: Hash[String, untyped]
+
+      def initialize: (status: Integer, ?headers: untyped, ?body: String?, ?chunks: untyped) -> void
+      def success?: () -> bool
+      def json: () -> untyped
+      def body: () -> String
+      def header: (String | Symbol name) -> untyped
+      def each_chunk: (?chunk_size: Integer) -> Enumerator[String, untyped]
+                    | (?chunk_size: Integer) { (String) -> void } -> untyped
+    end
+  end
+end

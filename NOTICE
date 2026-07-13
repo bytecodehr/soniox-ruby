@@ -1,0 +1,17 @@
+Soniox Ruby
+Copyright 2026 Soniox Ruby contributors
+
+This is an unofficial, community-maintained project. It is not sponsored,
+endorsed, or maintained by Soniox, Inc. "Soniox" is a trademark of its
+respective owner and is used only to identify API compatibility.
+
+The public API surface and model vocabulary were informed by the Apache-2.0
+licensed soniox-python project at commit:
+
+  77a33ccb811ed8727068d6ef7e330a81505929fc
+  https://github.com/soniox/soniox-python
+
+No Soniox SDK implementation source or logo is copied into this project. The
+official repository's OpenAPI test fixture is redistributed under Apache-2.0
+solely for offline binding-drift checks; its source and pinned revision are
+recorded in spec/fixtures/soniox/SOURCE.md.

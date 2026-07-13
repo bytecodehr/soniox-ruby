@@ -1,0 +1,105 @@
+module Soniox
+  module Resources
+    class Base
+      attr_reader client: Client
+
+      def initialize: (Client client) -> void
+    end
+
+    class Files < Base
+      def list: (?limit: Integer, ?cursor: String?) -> Types::FilesPage
+      def count: () -> Types::Count
+      def each: (?limit: Integer) -> Enumerator[Types::File, untyped]
+              | (?limit: Integer) { (Types::File) -> void } -> untyped
+      def get: (String file_id) -> Types::File
+      def get_or_nil: (String file_id) -> Types::File?
+      def delete: (String file_id) -> nil
+      def delete_if_exists: (String file_id) -> nil
+      def upload: (untyped file, ?filename: String?, ?client_reference_id: String?, ?content_type: String?) -> Types::File
+      def delete_all: (?limit: Integer) -> nil
+    end
+
+    class STT < Base
+      DEFAULT_MODEL: String
+
+      def list: (?limit: Integer, ?cursor: String?) -> Types::TranscriptionsPage
+      def count: () -> Types::Count
+      def each: (?limit: Integer) -> Enumerator[Types::Transcription, untyped]
+              | (?limit: Integer) { (Types::Transcription) -> void } -> untyped
+      def create: (?model: String, ?file_id: String?, ?audio_url: String?, ?client_reference_id: String?, ?config: untyped) -> Types::Transcription
+      def get: (String transcription_id) -> Types::Transcription
+      def get_or_nil: (String transcription_id) -> Types::Transcription?
+      def delete: (String transcription_id) -> nil
+      def delete_if_exists: (String transcription_id) -> nil
+      def delete_all: (?limit: Integer) -> nil
+      def destroy: (String transcription_id) -> nil
+      def destroy_all: (?limit: Integer) -> nil
+      def get_transcript: (String transcription_id) -> Types::Transcript
+      def wait: (String transcription_id, ?interval: Numeric, ?timeout: Numeric?, ?interval_sec: Numeric?, ?timeout_sec: Numeric?) -> Types::Transcription
+      def transcribe_from_url: (audio_url: String, **untyped) -> Types::Transcription
+      def transcribe_from_file_id: (file_id: String, **untyped) -> Types::Transcription
+      def transcribe_from_file: (file: untyped, ?filename: String?, ?client_reference_id: String?, **untyped) -> Types::Transcription
+      def transcribe: (?audio_url: String?, ?file_id: String?, ?file: untyped, ?filename: String?, ?client_reference_id: String?, **untyped) -> Types::Transcription
+      def transcribe_file_with_webhook: (file: untyped, webhook_url: String, ?webhook_auth: untyped, ?config: untyped, **untyped) -> Types::Transcription
+      def transcribe_and_wait: (?delete_after: bool, ?wait_interval: Numeric, ?wait_timeout: Numeric?, ?wait_interval_sec: Numeric?, ?wait_timeout_sec: Numeric?, **untyped) -> Types::Transcription
+      def transcribe_and_wait_with_tokens: (?delete_after: bool, **untyped) -> Types::Transcript
+      def translate_from_url: (audio_url: String, **untyped) -> Types::Transcription
+      def translate_from_file_id: (file_id: String, **untyped) -> Types::Transcription
+      def translate_from_file: (file: untyped, **untyped) -> Types::Transcription
+      def translate: (**untyped) -> Types::Transcription
+      def translate_and_wait: (**untyped) -> Types::Transcription
+      def translate_and_wait_with_tokens: (**untyped) -> Types::Transcript
+    end
+
+    class TTS < Base
+      DEFAULT_MODEL: String
+      DEFAULT_VOICE: String
+
+      def stream: (text: String, voice: String, ?model: String, ?language: String, ?config: untyped, ?audio_format: String?, ?sample_rate: Integer?, ?bitrate: Integer?, ?retry_policy: untyped) -> Enumerator[String, untyped]
+      def generate: (**untyped) -> String
+      def generate_to_file: (untyped output, ?voice: String, **untyped) -> Integer
+    end
+
+    class Models < Base
+      def list: () -> Types::Models
+    end
+
+    class TTSModels < Base
+      def list: () -> Types::TtsModels
+    end
+
+    class Voices < Base
+      def list: (?limit: Integer, ?cursor: String?) -> Types::VoicesPage
+      def count: () -> Types::Count
+      def each: (?limit: Integer) -> Enumerator[Types::Voice, untyped]
+              | (?limit: Integer) { (Types::Voice) -> void } -> untyped
+      def get: (String voice_id) -> Types::Voice
+      def get_or_nil: (String voice_id) -> Types::Voice?
+      def create: (untyped file, name: String, ?filename: String?, ?content_type: String?) -> Types::Voice
+      def recompute: (String voice_id, ?model: String?) -> Types::Voice
+      def delete: (String voice_id) -> nil
+      def delete_if_exists: (String voice_id) -> nil
+    end
+
+    class UsageLogs < Base
+      def list: (start_time: untyped, end_time: untyped, ?limit: Integer, ?sort: String, ?cursor: String?) -> Types::UsageLogsPage
+      def each: (start_time: untyped, end_time: untyped, ?limit: Integer, ?sort: String) -> Enumerator[Types::UsageLog, untyped]
+              | (start_time: untyped, end_time: untyped, ?limit: Integer, ?sort: String) { (Types::UsageLog) -> void } -> untyped
+    end
+
+    class ConcurrencyLimits < Base
+      def get: () -> Types::ConcurrencyLimits
+    end
+
+    class Auth < Base
+      def create_temporary_api_key: (?usage_type: String, ?expires_in_seconds: Integer, ?client_reference_id: String?, ?single_use: bool?, ?max_session_duration_seconds: Integer?) -> Types::TemporaryApiKey
+    end
+
+    class Webhooks
+      def initialize: (?webhook_secret: String?, ?webhook_header: String?) -> void
+      def verify_signature: (untyped headers, ?auth: untyped) -> bool
+      def unwrap: (untyped payload, ?untyped headers, ?auth: untyped) -> Types::WebhookEvent
+      def webhook_payload: (String webhook_url, ?auth: untyped) -> Hash[Symbol, untyped]
+    end
+  end
+end

@@ -1,0 +1,112 @@
+module Soniox
+  module Realtime
+    class API
+      def initialize: (Client client) -> void
+      def stt: () -> STT
+      def tts: () -> TTS
+    end
+
+    class STT
+      def initialize: (Client client) -> void
+      def connect: (?socket_factory: untyped, ?keep_alive_interval: Numeric, **untyped) -> STTSession
+    end
+
+    class TTS
+      def initialize: (Client client) -> void
+      def connect: (?socket_factory: untyped, ?keep_alive_interval: Numeric) -> TTSConnection
+    end
+
+    class Event
+      attr_reader type: Symbol
+      attr_reader tokens: Array[Hash[Symbol, untyped]]
+      attr_reader audio: String?
+      attr_reader stream_id: String?
+      attr_reader timestamps: untyped
+      attr_reader error: Error?
+      attr_reader raw: untyped
+      attr_reader audio_end: bool
+      attr_reader final_audio_proc_ms: Numeric?
+      attr_reader total_audio_proc_ms: Numeric?
+
+      def initialize: (type: Symbol, **untyped) -> void
+      def endpoint?: () -> bool
+      def finished?: () -> bool
+      def audio?: () -> bool
+      def error?: () -> bool
+    end
+
+    class Session
+      attr_reader state: Symbol
+
+      def on: (Symbol type) { (Event) -> void } -> self
+      def each_event: () -> Enumerator[Event, untyped]
+                    | () { (Event) -> void } -> untyped
+      def next_event: (?timeout: Numeric?) -> Event?
+      def open?: () -> bool
+      def closed?: () -> bool
+    end
+
+    class STTSession < Session
+      attr_reader config: Hash[Symbol, untyped]
+      attr_reader token_buffer: TokenBuffer
+
+      def initialize: (api_key: String, url: String, ?config: Hash[Symbol, untyped], ?socket_factory: untyped, ?instrumenter: untyped, ?keep_alive_interval: Numeric) -> void
+      def connect: () -> self
+      def push: (String audio) -> bool
+      def finalize: () -> self
+      def keep_alive: () -> self
+      def pause: (?finalize: bool) -> self
+      def resume: () -> self
+      def finish: () -> self
+      def close: (?timeout: Numeric) -> self
+      def final_text: () -> String
+      def non_final_text: () -> String
+      def text: () -> String
+    end
+
+    class TokenBuffer
+      def update: (Array[Hash[Symbol | String, untyped]] tokens) -> self
+      def final_tokens: () -> Array[Hash[Symbol, untyped]]
+      def non_final_tokens: () -> Array[Hash[Symbol, untyped]]
+      def tokens: () -> Array[Hash[Symbol, untyped]]
+      def final_text: () -> String
+      def non_final_text: () -> String
+      def text: () -> String
+    end
+
+    class TTSConnection < Session
+      MAX_STREAMS: Integer
+
+      def initialize: (api_key: String, url: String, ?socket_factory: untyped, ?instrumenter: untyped, ?keep_alive_interval: Numeric) -> void
+      def connect: () -> self
+      def stream: (language: String, voice: String, ?stream_id: String?, **untyped) -> TTSStream
+      def keep_alive: () -> self
+      def paused?: () -> bool
+      def pause: () -> self
+      def resume: () -> self
+      def active_streams: () -> Array[TTSStream]
+      def close: (?timeout: Numeric) -> self
+    end
+
+    class TTSStream
+      attr_reader stream_id: String
+      attr_reader state: Symbol
+      attr_reader config: Hash[Symbol, untyped]
+
+      def write: (String text) -> self
+      def finish: (?String text) -> self
+      def cancel: () -> self
+      def close: () -> self
+      def keep_alive: () -> TTSConnection
+      def pause: () -> TTSConnection
+      def resume: () -> TTSConnection
+      def on: (Symbol type) { (Event) -> void } -> self
+      def each_event: () -> Enumerator[Event, untyped]
+                    | () { (Event) -> void } -> untyped
+      def each_audio: () -> Enumerator[String, untyped]
+                    | () { (String) -> void } -> untyped
+      def next_event: (?timeout: Numeric?) -> Event?
+      def terminated?: () -> bool
+    end
+  end
+end

@@ -1,0 +1,250 @@
+module Soniox
+  VERSION: String
+
+  def self.configuration: () -> Configuration
+  def self.configure: () { (Configuration) -> void } -> Configuration
+  def self.client: () -> Client
+  def self.reset_client!: () -> nil
+  def self.reset_configuration!: () -> Configuration
+
+  class Configuration
+    attr_accessor api_key: String?
+    attr_accessor api_base_url: String
+    attr_accessor websocket_base_url: String
+    attr_accessor tts_api_base_url: String
+    attr_accessor tts_websocket_base_url: String
+    attr_accessor webhook_secret: String?
+    attr_accessor webhook_signature_header: String
+    attr_accessor connect_timeout: Numeric
+    attr_accessor read_timeout: Numeric
+    attr_accessor write_timeout: Numeric
+    attr_accessor max_retries: Integer
+    attr_accessor max_retry_after: Numeric
+    attr_accessor logger: untyped
+    attr_accessor instrumenter: untyped
+    attr_accessor credential_provider: untyped
+    attr_accessor sleeper: untyped
+
+    def initialize: () -> void
+    def resolved_api_key: () -> [String?, :config | :rails_credentials | :env | :missing]
+    def validate!: () -> self
+    def dup: () -> Configuration
+  end
+
+  class Client
+    attr_reader api_key: String
+    attr_reader api_base_url: String
+    attr_reader websocket_base_url: String
+    attr_reader tts_api_base_url: String
+    attr_reader tts_websocket_base_url: String
+    attr_reader configuration: Configuration
+    attr_reader logger: untyped
+    attr_reader credential_source: :explicit | :config | :rails_credentials | :env
+
+    def initialize: (?api_key: String?, ?configuration: Configuration, **untyped) -> void
+    def files: () -> Resources::Files
+    def stt: () -> Resources::STT
+    def tts: () -> Resources::TTS
+    def models: () -> Resources::Models
+    def tts_models: () -> Resources::TTSModels
+    def voices: () -> Resources::Voices
+    def usage_logs: () -> Resources::UsageLogs
+    def concurrency_limits: () -> Resources::ConcurrencyLimits
+    def auth: () -> Resources::Auth
+    def webhooks: () -> Resources::Webhooks
+    def realtime: () -> Realtime::API
+    def request: (Symbol | String method, String path, ?base: Symbol, **untyped) -> Transport::Response
+    def instrument: [T] (String name, ?Hash[Symbol, untyped] payload) { () -> T } -> T
+                  | (String name, ?Hash[Symbol, untyped] payload) -> nil
+    def close: () -> void
+    def with: () { (Client) -> untyped } -> untyped
+  end
+
+  class Error < StandardError
+    attr_reader status: Integer?
+    attr_reader error_type: String?
+    attr_reader request_id: String?
+    attr_reader details: untyped
+    attr_reader payload: untyped
+  end
+
+  module Types
+    class Value
+      attr_reader extra: Hash[Symbol, untyped]
+
+      def initialize: (?Hash[Symbol | String, untyped] attributes, **untyped) -> void
+      def []: (Symbol | String key) -> untyped
+      def to_h: () -> Hash[Symbol, untyped]
+      def deconstruct_keys: (untyped) -> Hash[Symbol, untyped]
+    end
+
+    class Object < Value
+    end
+
+    class File < Value
+      attr_reader id: String?
+      attr_reader filename: String?
+      attr_reader size: Integer?
+      attr_reader created_at: Time?
+      attr_reader client_reference_id: String?
+    end
+
+    class FilesPage < Value
+      attr_reader files: Array[File]?
+      attr_reader next_page_cursor: String?
+    end
+
+    class Count < Value
+      attr_reader total: Integer?
+      attr_reader public_api: Integer?
+      attr_reader playground: Integer?
+    end
+
+    class Voice < Value
+      attr_reader id: String?
+      attr_reader name: String?
+      attr_reader filename: String?
+      attr_reader created_at: Time?
+      attr_reader models: Array[Object]?
+    end
+
+    class VoicesPage < Value
+      attr_reader voices: Array[Voice]?
+      attr_reader next_page_cursor: String?
+    end
+
+    class Transcription < Value
+      attr_reader id: String?
+      attr_reader status: String?
+      attr_reader created_at: Time?
+      attr_reader model: String?
+      attr_reader audio_url: String?
+      attr_reader file_id: String?
+      attr_reader filename: String?
+      attr_reader language_hints: untyped
+      attr_reader enable_speaker_diarization: bool?
+      attr_reader enable_language_identification: bool?
+      attr_reader audio_duration_ms: Integer?
+      attr_reader error_type: String?
+      attr_reader error_message: String?
+      attr_reader client_reference_id: String?
+    end
+
+    class TranscriptionsPage < Value
+      attr_reader transcriptions: Array[Transcription]?
+      attr_reader next_page_cursor: String?
+    end
+
+    class Transcript < Value
+      attr_reader id: String?
+      attr_reader text: String?
+      attr_reader tokens: Array[Object]?
+    end
+
+    class Models < Value
+      attr_reader models: Array[Object]?
+    end
+
+    class TtsModels < Value
+      attr_reader models: Array[Object]?
+      attr_reader tts_models: Array[Object]?
+    end
+
+    class UsageLog < Value
+    end
+
+    class UsageLogsPage < Value
+      attr_reader usage_logs: Array[UsageLog]?
+      attr_reader next_page_cursor: String?
+    end
+
+    class ConcurrencyLimits < Value
+      attr_reader project: Object?
+      attr_reader organization: Object?
+    end
+
+    class TemporaryApiKey < Value
+      attr_reader api_key: String?
+      attr_reader expires_at: Time?
+    end
+
+    class WebhookEvent < Value
+      attr_reader id: String?
+      attr_reader status: String?
+    end
+
+    class WebhookAuth < Value
+      attr_reader name: String?
+      attr_reader value: String?
+    end
+
+    class TranscriptionConfig < Value
+    end
+
+    class TtsConfig < Value
+    end
+
+    GetFilesResponse: singleton(FilesPage)
+    GetFilesCountResponse: singleton(Count)
+    GetVoicesResponse: singleton(VoicesPage)
+    GetVoicesCountResponse: singleton(Count)
+    GetTranscriptionsResponse: singleton(TranscriptionsPage)
+    GetTranscriptionsCountResponse: singleton(Count)
+    TranscriptionTranscript: singleton(Transcript)
+    GetModelsResponse: singleton(Models)
+    GetTtsModelsResponse: singleton(TtsModels)
+    GetUsageLogsResponse: singleton(UsageLogsPage)
+    GetConcurrencyLimitsResponse: singleton(ConcurrencyLimits)
+    CreateTemporaryApiKeyResponse: singleton(TemporaryApiKey)
+    WebhookAuthConfig: singleton(WebhookAuth)
+    CreateTranscriptionConfig: singleton(TranscriptionConfig)
+    CreateTtsConfig: singleton(TtsConfig)
+  end
+
+  class ValidationError < Error
+  end
+
+  class APIError < Error
+  end
+
+  class AuthenticationError < APIError
+  end
+
+  class InvalidRequestError < APIError
+  end
+
+  class NotFoundError < APIError
+  end
+
+  class ConflictError < APIError
+  end
+
+  class RateLimitError < APIError
+  end
+
+  class ServerError < APIError
+  end
+
+  class ConnectionError < Error
+  end
+
+  class RealtimeError < Error
+  end
+
+  class StateError < Error
+  end
+
+  class InvalidWebhookSignatureError < Error
+  end
+
+  SonioxError: singleton(Error)
+  SonioxValidationError: singleton(ValidationError)
+  SonioxAPIError: singleton(APIError)
+  SonioxAuthenticationError: singleton(AuthenticationError)
+  SonioxInvalidRequestError: singleton(InvalidRequestError)
+  SonioxNotFoundError: singleton(NotFoundError)
+  SonioxConflictError: singleton(ConflictError)
+  SonioxRateLimitError: singleton(RateLimitError)
+  SonioxServerError: singleton(ServerError)
+  SonioxRealtimeError: singleton(RealtimeError)
+end

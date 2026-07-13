@@ -1,0 +1,13 @@
+module Soniox
+  module Rails
+    FILTER_PARAMETERS: Array[Symbol]
+
+    def self.install!: (?untyped application) -> Configuration
+
+    class Doctor
+      def initialize: (?configuration: Configuration) -> void
+      def report: () -> Hash[Symbol, untyped]
+      def render: () -> String
+    end
+  end
+end

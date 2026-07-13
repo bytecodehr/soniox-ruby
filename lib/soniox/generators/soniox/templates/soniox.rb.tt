@@ -1,0 +1,7 @@
+# Soniox reads Rails.application.credentials.dig(:soniox, :api_key) automatically.
+# Store the secret with: bin/rails credentials:edit
+Soniox.configure do |config|
+  # config.connect_timeout = 5.0
+  # config.read_timeout = 30.0
+  # config.write_timeout = 30.0
+end
