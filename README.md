@@ -47,7 +47,16 @@ behavior, supported models, formats, limits, and billing.
 
 ## Installation
 
-Until project ownership and publishing are settled, use a local path:
+Until project ownership and publishing are settled, pin the public Git
+repository to a reviewed commit:
+
+```ruby
+gem "soniox-ruby",
+    git: "https://github.com/bytecodehr/soniox-ruby.git",
+    ref: "REVIEWED_COMMIT_SHA"
+```
+
+For local SDK development, use a path instead:
 
 ```ruby
 gem "soniox-ruby", path: "../soniox-ruby"

@@ -4,6 +4,7 @@
 /.rspec_status
 /coverage/
 /doc/
+/docs/plans/
 /pkg/
 /tmp/
 /vendor/bundle/

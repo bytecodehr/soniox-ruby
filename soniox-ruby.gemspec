@@ -28,7 +28,6 @@ Gem::Specification.new do |spec|
     Dir[
       "lib/**/*",
       "sig/**/*",
-      "docs/**/*",
       "examples/**/*",
       "LICENSE",
       "NOTICE",
