@@ -50,7 +50,7 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency "rbs", "~> 3.8"
   spec.add_development_dependency "rspec", "~> 3.13"
   spec.add_development_dependency "rubocop", "~> 1.75"
-  spec.add_development_dependency "simplecov", "~> 0.22"
+  spec.add_development_dependency "simplecov", "~> 1.0"
   spec.add_development_dependency "steep", "~> 1.10"
   spec.add_development_dependency "webmock", "~> 3.25"
   spec.add_development_dependency "yard", "~> 0.9"
